@@ -81,8 +81,10 @@
     dot.className = 'dot' + (h.connected ? ' on' : h.connecting ? ' wait' : '');
     if (h.connecting) txt.textContent = 'Подключаюсь…';
     else if (!h.connected) txt.textContent = 'Смартхаб не подключён';
-    else if (h.tiltPort === null) txt.textContent = `${h.name}: вставь датчик наклона`;
-    else txt.textContent = `${h.name}: джойстик готов`;
+    else if (h.tiltPort !== null && h.distPort !== null) txt.textContent = `${h.name}: джойстик и дальномер готовы`;
+    else if (h.distPort !== null) txt.textContent = `${h.name}: дальномер готов; для игр с наклоном вставь датчик наклона`;
+    else if (h.tiltPort !== null) txt.textContent = `${h.name}: джойстик готов; дальномер не подключён`;
+    else txt.textContent = `${h.name}: вставь датчик наклона или расстояния`;
     connectBtn.textContent = h.connected ? 'Отключить' : '🔵 Подключить WeDo';
     connectBtn.disabled = h.connecting;
   }
@@ -169,9 +171,11 @@
     $('rawText').textContent = h.connected && h.tiltPort !== null
       ? `датчик: X ${h.rawX}, Y ${h.rawY}` : 'датчик: —';
     $('distFill').style.width = `${Math.round((1 - Joy.dist) * 100)}%`;
-    $('distRaw').textContent = Joy.hasDistanceSensor() && h.rawDist !== null
-      ? `дальномер: ${h.rawDist} (близко ${Joy.settings.distNear}, далеко ${Joy.settings.distFar})`
-      : 'дальномер: без датчика — стрелки ↑ ↓';
+    $('distRaw').textContent = Joy.hasDistanceSensor()
+      ? h.rawDist !== null
+        ? `дальномер: ${h.rawDist} (близко ${Joy.settings.distNear}, далеко ${Joy.settings.distFar})`
+        : 'дальномер подключён, жду первое показание…'
+      : 'дальномер не подключён — стрелки ↑ ↓';
 
     if (game) {
       phaseTime += dt;

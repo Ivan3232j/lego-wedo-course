@@ -180,10 +180,14 @@
 
   // Обработка подключения/отключения периферии
   function handleAttached(event) {
-    const buf = new Uint8Array(event.target.value.buffer);
-    const portNum = buf[0];
-    const attached = buf[1] === 1;
-    const type = buf[3];
+    // Работать через DataView: .buffer может содержать данные до/после
+    // значения уведомления, если у DataView ненулевой byteOffset.
+    const view = event.target.value;
+    if (view.byteLength < 4) return;
+    const portNum = view.getUint8(0);
+    const attached = view.getUint8(1) === 1;
+    const type = view.getUint8(3);
+    if (portNum !== 1 && portNum !== 2) return;
     const letter = toPortLetter(portNum);
     const p = state.ports[letter];
 
@@ -233,6 +237,7 @@
     const dv = event.target.value;
     if (dv.byteLength < 3) return;
     const portNum = dv.getUint8(1);
+    if (portNum !== 1 && portNum !== 2) return;
     const letter = toPortLetter(portNum);
     const p = state.ports[letter];
 
